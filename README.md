@@ -1,25 +1,23 @@
 # Neighbourly (working name)
 
-Front-end prototype for a platform where verified people (tradespeople, home cooks) offer everyday services locally.
+Front-end prototype: search-first page where people find verified tradespeople and order home-cooked food locally.
 
-**All providers, prices and reviews are demo data.** Nothing is stored or sent.
+**All people, shops, prices and ratings are demo data.** Nothing is stored or sent.
 
 ## Files
 - `index.html` – page structure
-- `style.css` – colours (CSS variables at the top) and layout
-- `app.js` – demo data (`trades`, `cooks`, `soon`), required documents per provider type (`docsByType`), filters and forms
+- `style.css` – colours (variables at the top) and layout, with a dark mode
+- `app.js` – demo list (`items`), filter chips (`cats`), documents per provider type (`docsByType`)
 
 ## Common edits
-- Rename the site: search for "Neighbourly" in `index.html`.
-- Add a cuisine or provider: add an entry to `cooks` or `trades` in `app.js`.
-- Launch a "coming soon" service: remove it from `soon` and add a section.
-- Change required documents: edit `docsByType`.
+- Add or change a listing: edit `items` in `app.js` (`kind`: `book`, `add` or `soon`).
+- Launch a "coming soon" service: change its `kind` and remove the "Coming soon" text.
+- Rename the site: search for "Neighbourly".
+- Change colours: edit the variables at the top of `style.css`.
 
 ## Publish with GitHub Pages
-1. Create a repository and upload these files.
-2. Settings > Pages > deploy from the `main` branch, root folder.
-3. Add a custom domain later in the same settings page.
+Settings > Pages > deploy from the `main` branch, root folder. Public repositories only on a free account.
 
 ## Not built yet (needs a backend)
-Accounts, document uploads and verification, payments, live availability, order tracking.
+Accounts, real search, document uploads and verification, payments, live availability, order tracking.
 Do not commit passwords, API keys or real customer data to a public repository.

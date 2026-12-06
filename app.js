@@ -1,19 +1,17 @@
-// All data below is demo data. Replace with real providers from a backend later.
-const trades = [
-  {name:"Sample Electrical Co.", trade:"Electrical", area:"Harrow", rate:"£55/hr", rating:4.8, avail:"Today", about:"Rewiring, consumer units, fault finding.", proof:"NICEIC registered"},
-  {name:"Sample Gas Services", trade:"Gas", area:"Pinner", rate:"£70/hr", rating:4.9, avail:"Tomorrow", about:"Boiler servicing, safety checks, repairs.", proof:"Gas Safe registered"},
-  {name:"Sample Plumbing", trade:"Plumbing", area:"Wealdstone", rate:"£60/hr", rating:4.7, avail:"Today", about:"Leaks, taps, toilets, radiators.", proof:"Insured, ID checked"},
-  {name:"Sample Appliance Fix", trade:"Appliance repair", area:"Harrow", rate:"£45/hr", rating:4.6, avail:"Tomorrow", about:"Washing machines, ovens, fridges, dishwashers.", proof:"Insured, ID checked"},
-  {name:"Sample Sparks", trade:"Electrical", area:"Stanmore", rate:"£50/hr", rating:4.5, avail:"This week", about:"Sockets, lighting, EV charger installs.", proof:"NAPIT registered"}
+// Demo data only. Replace with real providers from a backend later.
+const items = [
+  {id:1,cat:"plumber",icon:"🔧",name:"Dave Okafor",what:"Plumber",rating:4.9,when:"Today, 2 hrs",ver:"Verified: ID, insurance",price:"£65 call-out",kind:"book",kw:"leaking tap leak pipe toilet radiator boiler"},
+  {id:2,cat:"electrician",icon:"⚡",name:"Priya Shah",what:"Electrician",rating:4.8,when:"Today, 3 hrs",ver:"Verified: NICEIC",price:"£70 call-out",kind:"book",kw:"sockets lights fuse wiring power"},
+  {id:3,cat:"gas",icon:"🔥",name:"Mark Ellis",what:"Gas engineer",rating:4.9,when:"Tomorrow, AM",ver:"Verified: Gas Safe",price:"£85 call-out",kind:"book",kw:"boiler heating gas safety hob cooker"},
+  {id:4,cat:"appliance",icon:"🧺",name:"Kamal Hussain",what:"Appliance repair",rating:4.6,when:"Tomorrow, PM",ver:"Verified: ID, insurance",price:"£45 call-out",kind:"book",kw:"washing machine oven fridge dishwasher dryer"},
+  {id:5,cat:"food",icon:"🍛",name:"Amina’s Kitchen",what:"Chicken curry",rating:4.8,when:"35 min",ver:"Hygiene 5 · allergens listed",price:"£8.50",amt:8.5,kind:"add",food:1,kw:"curry dinner home cooked asian rice tonight"},
+  {id:6,cat:"food",icon:"🍕",name:"Rosa’s Table",what:"Margherita pizza",rating:4.7,when:"40 min",ver:"Hygiene 5 · allergens listed",price:"£9.00",amt:9,kind:"add",food:1,kw:"pizza italian dinner"},
+  {id:7,cat:"food",icon:"🍞",name:"Sunday Bakes",what:"Sourdough loaf",rating:4.9,when:"Today",ver:"Hygiene 5 · allergens listed",price:"£4.50",amt:4.5,kind:"add",food:1,kw:"bread bakery loaf"},
+  {id:8,cat:"groceries",icon:"🥦",name:"Tesco",what:"Vegetable box",rating:0,when:"",ver:"Coming soon",price:"£6.00",kind:"soon",kw:"vegetables veg milk shopping supermarket"},
+  {id:9,cat:"groceries",icon:"💐",name:"Waitrose",what:"Fresh flowers",rating:0,when:"",ver:"Coming soon",price:"£12.00",kind:"soon",kw:"flowers bouquet milk shopping supermarket"},
+  {id:10,cat:"cleaner",icon:"🧽",name:"Home cleaning",what:"Regular clean",rating:0,when:"",ver:"Coming soon",price:"from £18/hr",kind:"soon",kw:"cleaner cleaning house"}
 ];
-const cooks = [
-  {name:"Sample Kitchen: Aunty's Curries", cuisine:"Gujarati", area:"Harrow", price:"from £7", rating:4.9, about:"Vegetarian thalis and rotli made fresh daily.", allergens:"Contains milk, gluten, mustard"},
-  {name:"Sample Kitchen: Punjabi Ghar", cuisine:"Punjabi", area:"Wealdstone", price:"from £8", rating:4.8, about:"Dal makhani, paratha, chicken curry.", allergens:"Contains milk, gluten"},
-  {name:"Sample Kitchen: Dhaka Table", cuisine:"Bangladeshi", area:"Pinner", price:"from £9", rating:4.7, about:"Fish curry, bhuna, biryani on weekends.", allergens:"Contains fish, mustard"},
-  {name:"Sample Kitchen: Lanka Home", cuisine:"Sri Lankan", area:"Harrow", price:"from £8", rating:4.8, about:"Kottu, string hoppers, coconut sambol.", allergens:"Contains gluten, egg"},
-  {name:"Sample Kitchen: Mama Ade", cuisine:"Nigerian", area:"Stanmore", price:"from £10", rating:4.6, about:"Jollof rice, egusi, fried plantain.", allergens:"Contains fish, nuts"}
-];
-const soon = ["Restaurant delivery","Groceries from your supermarkets","Cleaning","Gardening","Errands and queueing"];
+const cats = [["all","All"],["plumber","Plumber"],["electrician","Electrician"],["gas","Gas"],["appliance","Appliances"],["food","Hot food"],["groceries","Groceries"],["cleaner","Cleaner"]];
 const docsByType = {
   "Electrician":["Photo ID","NICEIC, NAPIT or equivalent certificate","Public liability insurance","DBS check (recommended)"],
   "Gas engineer":["Photo ID","Gas Safe registration number","Public liability insurance","DBS check (recommended)"],
@@ -21,9 +19,8 @@ const docsByType = {
   "Appliance repair":["Photo ID","Public liability insurance","Qualification or reference"],
   "Home cook":["Photo ID","Council food business registration","Food hygiene certificate","Allergen declaration for each dish"]
 };
-const tradeKey = {"Electrical":"Electrician","Gas":"Gas engineer","Plumbing":"Plumber","Appliance repair":"Appliance repair"};
 const $ = s => document.querySelector(s);
-let tradeFilter = "all", cuisineFilter = "all";
+const state = {cat:"all", q:"", basket:[]};
 
 function el(tag, attrs={}, ...kids){
   const e = document.createElement(tag);
@@ -31,85 +28,83 @@ function el(tag, attrs={}, ...kids){
   kids.forEach(k => e.append(k));
   return e;
 }
-function openRequest(title, whenLabel){
-  $("#reqTitle").textContent = title;
-  $("#reqWhenLabel").firstChild.textContent = whenLabel + " ";
-  $("#reqForm").reset();
-  $("#reqDialog").showModal();
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.textContent = "", 4000);
 }
-function renderTrades(){
-  const g = $("#tradeGrid"); g.replaceChildren();
-  trades.filter(t => tradeFilter==="all" || t.trade===tradeFilter).forEach(t => {
-    const b = el("button",{class:"btn small",type:"button"},"Request this provider");
-    b.onclick = () => openRequest("Request " + t.name, "When do you need it?");
-    g.append(el("article",{class:"card"},
-      el("span",{class:"badge"},"✓ " + t.proof),
-      el("h3",{},t.name),
-      el("div",{},el("span",{class:"tag"},t.trade)),
-      el("p",{},t.about),
-      el("div",{class:"meta"},el("span",{},t.area + " · " + t.rate),el("span",{},"★ " + t.rating)),
-      el("p",{},"Available: " + t.avail),
-      b));
-  });
+function openDialog(title, when){
+  $("#dlgTitle").textContent = title;
+  $("#whenLabel").firstChild.textContent = when + " ";
+  $("#dlgForm").reset();
+  $("#dlg").showModal();
 }
-function renderCooks(){
-  const g = $("#cookGrid"); g.replaceChildren();
-  cooks.filter(c => cuisineFilter==="all" || c.cuisine===cuisineFilter).forEach(c => {
-    const b = el("button",{class:"btn small",type:"button"},"Order from this cook");
-    b.onclick = () => openRequest("Order from " + c.name, "When do you want it?");
-    g.append(el("article",{class:"card"},
-      el("span",{class:"badge"},"✓ Council registered"),
-      el("h3",{},c.name),
-      el("div",{},el("span",{class:"tag"},c.cuisine)),
-      el("p",{},c.about),
-      el("p",{},c.allergens),
-      el("div",{class:"meta"},el("span",{},c.area + " · " + c.price),el("span",{},"★ " + c.rating)),
-      b));
+function matches(i){
+  if(state.cat!=="all" && i.cat!==state.cat) return false;
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = (i.name+" "+i.what+" "+i.cat+" "+i.kw).toLowerCase();
+  return words.every(w => hay.includes(w) || hay.includes(w.replace(/s$/,"")));
+}
+function renderBar(){
+  const bar = $("#bar");
+  const total = state.basket.reduce((s,i) => s + i.amt, 0);
+  bar.hidden = !state.basket.length;
+  $("#barText").textContent = state.basket.length + (state.basket.length===1 ? " item · £" : " items · £") + total.toFixed(2);
+}
+function render(){
+  const list = $("#list"); list.replaceChildren();
+  const found = items.filter(matches);
+  if(!found.length){
+    const clear = el("button",{class:"link",type:"button"},"Clear search");
+    clear.onclick = () => { state.q = ""; state.cat = "all"; $("#q").value = ""; renderChips(); render(); };
+    list.append(el("p",{class:"empty"},"Nothing matches “" + state.q + "” yet. Try another word. ", clear));
+    return;
+  }
+  found.forEach(i => {
+    const b = el("button",{class:"btn",type:"button"}, i.kind==="book" ? "Book" : i.kind==="add" ? "Add" : "Notify me");
+    b.onclick = () => {
+      if(i.kind==="book") openDialog("Book " + i.name, "When do you need it?");
+      else if(i.kind==="add"){ state.basket.push(i); b.textContent = "Added"; b.classList.add("done"); setTimeout(() => {b.textContent = "Add"; b.classList.remove("done");}, 1200); renderBar(); }
+      else { b.textContent = "Noted"; b.disabled = true; toast("Thanks. We will count your vote for " + i.what + "."); }
+    };
+    const meta = i.rating ? "★ " + i.rating + " · " + i.when : "Not available yet";
+    list.append(el("article",{class:"item"},
+      el("div",{class:"tile" + (i.food ? " food" : ""),"aria-hidden":"true"},i.icon),
+      el("div",{class:"info"},
+        el("h3",{},i.name + " – " + i.what),
+        el("p",{},meta),
+        el("p",{class:"ver" + (i.kind==="soon" ? " soon" : "")}, (i.kind==="soon" ? "" : "✓ ") + i.ver)),
+      el("div",{class:"act"},el("span",{class:"price"},i.price),b)));
   });
 }
 function renderChips(){
-  const box = document.querySelector('[data-filter="cuisine"]');
-  [...new Set(cooks.map(c => c.cuisine))].forEach(c => box.append(el("button",{class:"chip","data-v":c},c)));
-  document.querySelectorAll(".chips").forEach(box => box.addEventListener("click", e => {
-    const chip = e.target.closest(".chip"); if(!chip) return;
-    box.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
-    chip.classList.add("on");
-    if(box.dataset.filter==="trade"){tradeFilter = chip.dataset.v; renderTrades();}
-    else {cuisineFilter = chip.dataset.v; renderCooks();}
-  }));
-}
-function renderSoon(){
-  const g = $("#soonGrid");
-  soon.forEach(s => {
-    const b = el("button",{class:"btn small",type:"button"},"Notify me");
-    const msg = el("p",{role:"status"});
-    b.onclick = () => { b.disabled = true; b.textContent = "Noted"; msg.textContent = "We will count your vote for " + s + "."; };
-    g.append(el("article",{class:"card"},el("h3",{},s),el("p",{},"Not available yet."),b,msg));
+  const box = $("#chips"); box.replaceChildren();
+  cats.forEach(([v,l]) => {
+    const c = el("button",{class:"chip" + (state.cat===v ? " on" : ""),type:"button"},l);
+    c.onclick = () => { state.cat = v; renderChips(); render(); };
+    box.append(c);
   });
 }
-function renderJoin(){
-  const sel = $("#ptype");
-  Object.keys(docsByType).forEach(k => sel.append(el("option",{value:k},k)));
-  const show = () => {
-    const d = $("#docs"); d.replaceChildren(el("strong",{},"You will need to provide:"));
-    d.append(el("ul",{},...docsByType[sel.value].map(x => el("li",{},x))));
-  };
-  sel.onchange = show; show();
-}
-$("#postcodeForm").addEventListener("submit", e => {
-  e.preventDefault();
-  $("#pcStatus").textContent = "Thanks. We will let you know when we launch in " + $("#pc").value.toUpperCase() + ".";
-  e.target.reset();
+$("#searchForm").addEventListener("submit", e => { e.preventDefault(); state.q = $("#q").value.trim(); render(); });
+$("#q").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+document.querySelectorAll(".link[data-q]").forEach(b => b.onclick = () => {
+  state.q = b.dataset.q; state.cat = "all"; $("#q").value = state.q; renderChips(); render();
 });
+$("#barBtn").onclick = () => openDialog("Request delivery", "When do you want it?");
+$("#dlgForm").addEventListener("submit", e => {
+  if(e.submitter && e.submitter.value==="send"){ toast("Demo only: your request was not sent."); }
+});
+const sel = $("#ptype");
+Object.keys(docsByType).forEach(k => sel.append(el("option",{value:k},k)));
+function showDocs(){
+  const d = $("#docs"); d.replaceChildren(el("strong",{},"You will need to provide:"));
+  d.append(el("ul",{},...docsByType[sel.value].map(x => el("li",{},x))));
+}
+sel.onchange = showDocs; showDocs();
 $("#joinForm").addEventListener("submit", e => {
   e.preventDefault();
-  const f = e.target;
-  if(!f.checkValidity()){ $("#joinStatus").textContent = "Fill in your name, email and postcode."; return; }
-  $("#joinStatus").textContent = "Demo only: nothing was sent. In the live site we would now ask you to upload the documents listed above.";
+  $("#joinStatus").textContent = e.target.checkValidity()
+    ? "Demo only: nothing was sent. The live site would now ask you to upload the documents listed above."
+    : "Fill in your name, email and postcode.";
 });
-$("#reqForm").addEventListener("submit", e => {
-  if(e.submitter && e.submitter.value==="send"){
-    alert("Demo only: this request was not sent.");
-  }
-});
-renderChips(); renderTrades(); renderCooks(); renderSoon(); renderJoin();
+renderChips(); render();
