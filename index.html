@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neighbourly – Verified people for your everyday needs</title>
+<meta name="description" content="Book verified local tradespeople and order home-cooked food from cooks in your area.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#top">Neighbourly</a>
+  <nav aria-label="Main">
+    <a href="#handyman">Handyman</a>
+    <a href="#food">Home food</a>
+    <a href="#soon">Coming soon</a>
+    <a href="#trust">Trust</a>
+    <a class="btn small" href="#join">Become a provider</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>A real person for every everyday job.</h1>
+      <p class="lead">Book a checked electrician, gas engineer or plumber. Order home-cooked food from a cook down the road. Every provider is verified before they appear here.</p>
+      <div class="row">
+        <a class="btn" href="#handyman">Find a handyman</a>
+        <a class="btn ghost" href="#food">Order home food</a>
+      </div>
+      <p class="note">Launching in one postcode area first. Enter yours and we will tell you when we arrive.</p>
+      <form class="inline" id="postcodeForm">
+        <label for="pc" class="sr">Your postcode</label>
+        <input id="pc" name="pc" placeholder="e.g. HA1 2AB" autocomplete="postal-code" required>
+        <button class="btn small" type="submit">Notify me</button>
+      </form>
+      <p class="status" id="pcStatus" role="status"></p>
+    </div>
+    <div class="door" aria-hidden="true">
+      <div class="door-panel"><span>No.</span><strong>1</strong></div>
+      <p>Same street.<br>Same trust.</p>
+    </div>
+  </div>
+</section>
+
+<section id="handyman" class="section">
+  <div class="wrap">
+    <h2>Handyman</h2>
+    <p class="sub">Registered tradespeople who have shown proof of certification and insurance.</p>
+    <div class="chips" role="group" aria-label="Filter by trade" data-filter="trade">
+      <button class="chip on" data-v="all">All trades</button>
+      <button class="chip" data-v="Electrical">Electrical</button>
+      <button class="chip" data-v="Gas">Gas</button>
+      <button class="chip" data-v="Plumbing">Plumbing</button>
+      <button class="chip" data-v="Appliance repair">Appliance repair</button>
+    </div>
+    <div class="grid" id="tradeGrid"></div>
+  </div>
+</section>
+
+<section id="food" class="section alt">
+  <div class="wrap">
+    <h2>Home food</h2>
+    <p class="sub">Cooked in home kitchens by registered cooks. Read each cook's profile and allergen details, then choose.</p>
+    <div class="chips" role="group" aria-label="Filter by cuisine" data-filter="cuisine">
+      <button class="chip on" data-v="all">All cuisines</button>
+    </div>
+    <div class="grid" id="cookGrid"></div>
+  </div>
+</section>
+
+<section id="soon" class="section">
+  <div class="wrap">
+    <h2>Coming soon</h2>
+    <p class="sub">Tell us what you want next. The most requested service launches first.</p>
+    <div class="grid soon" id="soonGrid"></div>
+  </div>
+</section>
+
+<section id="trust" class="section alt">
+  <div class="wrap">
+    <h2>How we verify providers</h2>
+    <ul class="trust">
+      <li><strong>Gas</strong>Gas Safe registration, checked on the official register.</li>
+      <li><strong>Electrical</strong>Membership of an approved scheme such as NICEIC or NAPIT.</li>
+      <li><strong>Home cooks</strong>Council food business registration, a food hygiene certificate and an allergen declaration for every dish.</li>
+      <li><strong>Everyone</strong>ID check, public liability insurance with expiry dates tracked, and quick suspension after a complaint.</li>
+    </ul>
+    <p class="note">This is the plan for launch. The demo on this page does not perform real checks yet.</p>
+  </div>
+</section>
+
+<section id="join" class="section">
+  <div class="wrap narrow">
+    <h2>Become a provider</h2>
+    <p class="sub">Tell us what you offer and we will list the documents we need to see.</p>
+    <form id="joinForm" class="form" novalidate>
+      <label>I am a
+        <select id="ptype" name="type" required></select>
+      </label>
+      <div class="docs" id="docs" aria-live="polite"></div>
+      <label>Full name <input name="name" required autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Postcode <input name="postcode" required autocomplete="postal-code"></label>
+      <label>About you <textarea name="about" rows="3" placeholder="Experience, specialities, what customers should know"></textarea></label>
+      <button class="btn" type="submit">Start my application</button>
+      <p class="status" id="joinStatus" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<dialog id="reqDialog">
+  <form method="dialog" class="form" id="reqForm">
+    <h3 id="reqTitle">Request</h3>
+    <label>Your name <input name="name" required></label>
+    <label>Postcode <input name="postcode" required></label>
+    <label id="reqWhenLabel">When do you need it? <input name="when" placeholder="e.g. Tomorrow morning"></label>
+    <label>Details <textarea name="details" rows="3"></textarea></label>
+    <div class="row">
+      <button class="btn" value="send">Send request</button>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Neighbourly</strong> is a working name. All providers, prices and reviews on this page are demo data.</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
